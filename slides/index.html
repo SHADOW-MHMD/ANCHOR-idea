@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>⚓ ANCHOR — Physical Sanctuary for Focus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── Reset ──────────────────────────────────────────── */
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --blk:#080808;
+      --blk2:#111111;
+      --blk3:#181818;
+      --yel:#FFE200;
+      --yel2:#FFC700;
+      --wht:#F5F5F5;
+      --red:#FF2D2D;
+      --grn:#00FF87;
+      --muted:#666;
+      --border:rgba(255,226,0,.15);
+    }
+    html,body{width:100%;height:100%;overflow:hidden;background:var(--blk);color:var(--wht);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased}
+
+    /* ── View Transitions ───────────────────────────────── */
+    ::view-transition-group(root){animation:.55s cubic-bezier(.77,0,.175,1) both}
+    @keyframes vt-out-left {to  {transform:translateX(-100%);opacity:0}}
+    @keyframes vt-in-right {from{transform:translateX(100%); opacity:0}}
+    @keyframes vt-out-right{to  {transform:translateX(100%); opacity:0}}
+    @keyframes vt-in-left  {from{transform:translateX(-100%);opacity:0}}
+    html:active-view-transition-type(forward)::view-transition-old(root) {animation-name:vt-out-left}
+    html:active-view-transition-type(forward)::view-transition-new(root) {animation-name:vt-in-right}
+    html:active-view-transition-type(backward)::view-transition-old(root){animation-name:vt-out-right}
+    html:active-view-transition-type(backward)::view-transition-new(root){animation-name:vt-in-left}
+    @media(prefers-reduced-motion:reduce){::view-transition-group(root){animation:none!important}}
+
+    /* ── Slide shell ────────────────────────────────────── */
+    #app{position:relative;z-index:1;width:100vw;height:100vh;display:flex;flex-direction:column}
+    .slide{flex:1;display:grid;overflow:hidden;position:relative}
+
+    /* ── Progress ───────────────────────────────────────── */
+    #prog{position:fixed;top:0;left:0;height:4px;background:var(--yel);transition:width .4s ease;z-index:200;box-shadow:0 0 12px var(--yel)}
+
+    /* ── Nav ────────────────────────────────────────────── */
+    #nav{position:fixed;bottom:1.4rem;right:1.8rem;display:flex;align-items:center;gap:.8rem;z-index:200}
+    .nav-pill{background:var(--blk2);border:1px solid var(--border);border-radius:4px;padding:.5rem 1rem;font-size:.75rem;color:var(--muted);letter-spacing:.1em;font-family:'Space Mono',monospace}
+    .nav-btn{width:40px;height:40px;border:1px solid var(--yel);border-radius:4px;background:transparent;color:var(--yel);cursor:pointer;font-size:1rem;display:grid;place-items:center;transition:background .2s,transform .15s}
+    .nav-btn:hover{background:var(--yel);color:var(--blk)}
+    .nav-btn:disabled{border-color:var(--muted);color:var(--muted);cursor:not-allowed}
+    .nav-btn:disabled:hover{background:transparent;color:var(--muted)}
+
+    /* ── Entrance keyframes ─────────────────────────────── */
+    @keyframes up  {from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+    @keyframes lft {from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+    @keyframes rgt {from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+    @keyframes scl {from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+    @keyframes blink-line{0%,100%{opacity:.3}50%{opacity:1}}
+    @keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+    @keyframes pulse-border{0%,100%{box-shadow:0 0 0 0 rgba(255,226,0,.4)}50%{box-shadow:0 0 0 8px rgba(255,226,0,0)}}
+    @keyframes glitch{
+      0%,100%{clip-path:none;transform:none}
+      92%{clip-path:inset(30% 0 50% 0);transform:translateX(-4px)}
+      94%{clip-path:inset(70% 0 10% 0);transform:translateX(4px)}
+      96%{clip-path:none;transform:none}
+    }
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+    @keyframes spin-slow{to{transform:rotate(360deg)}}
+
+    .a{opacity:0;animation:up .6s ease forwards}
+    .al{opacity:0;animation:lft .6s ease forwards}
+    .ar{opacity:0;animation:rgt .6s ease forwards}
+    .as{opacity:0;animation:scl .6s ease forwards}
+    .a:nth-child(1),.al:nth-child(1),.ar:nth-child(1){animation-delay:.05s}
+    .a:nth-child(2),.al:nth-child(2),.ar:nth-child(2){animation-delay:.15s}
+    .a:nth-child(3),.al:nth-child(3),.ar:nth-child(3){animation-delay:.25s}
+    .a:nth-child(4),.al:nth-child(4),.ar:nth-child(4){animation-delay:.35s}
+    .a:nth-child(5),.al:nth-child(5),.ar:nth-child(5){animation-delay:.45s}
+    .a:nth-child(6),.al:nth-child(6),.ar:nth-child(6){animation-delay:.55s}
+    .a:nth-child(7),.al:nth-child(7),.ar:nth-child(7){animation-delay:.65s}
+    .a:nth-child(8),.al:nth-child(8),.ar:nth-child(8){animation-delay:.75s}
+    .a:nth-child(9){animation-delay:.85s}
+
+    /* ── Type helpers ───────────────────────────────────── */
+    .bebas{font-family:'Bebas Neue',sans-serif;letter-spacing:.03em}
+    .mono{font-family:'Space Mono',monospace}
+    .yel{color:var(--yel)}
+    .red{color:var(--red)}
+    .muted{color:var(--muted)}
+    .yel-bg{background:var(--yel);color:var(--blk)}
+
+    /* ── Shared components ──────────────────────────────── */
+    .tag{display:inline-block;background:var(--yel);color:var(--blk);font-size:.65rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase;padding:.25rem .6rem;border-radius:2px;margin-bottom:.8rem}
+    .slide-no{position:absolute;top:1.2rem;right:1.5rem;font-family:'Space Mono',monospace;font-size:.65rem;color:var(--muted);letter-spacing:.1em}
+    .y-line{width:48px;height:4px;background:var(--yel);margin:.8rem 0 1.2rem;border-radius:2px}
+
+    /* ── Ticker tape ────────────────────────────────────── */
+    .ticker-wrap{overflow:hidden;background:var(--yel);padding:.4rem 0;position:absolute;bottom:0;left:0;right:0}
+    .ticker-inner{display:flex;white-space:nowrap;animation:ticker 18s linear infinite}
+    .ticker-inner span{font-family:'Bebas Neue',sans-serif;font-size:.9rem;color:var(--blk);letter-spacing:.1em;padding:0 2rem}
+    .ticker-dot{color:rgba(0,0,0,.4)}
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       SLIDE 1 — HOOK
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .s1{grid-template-columns:1fr 1fr;grid-template-rows:1fr auto}
+    .s1-left{padding:4rem 3rem 2rem 4rem;display:flex;flex-direction:column;justify-content:center;border-right:1px solid rgba(255,226,0,.1)}
+    .s1-hero{font-family:'Bebas Neue',sans-serif;font-size:clamp(4.5rem,9.5vw,8.5rem);line-height:.93;letter-spacing:.02em}
+    .s1-hero .y{color:var(--yel)}
+    .s1-sub{font-size:clamp(1rem,1.5vw,1.15rem);color:var(--muted);line-height:1.85;max-width:420px;margin-top:1.8rem}
+    .s1-stat-row{display:flex;gap:2rem;margin-top:2.2rem}
+    .s1-stat{border-left:3px solid var(--yel);padding-left:1rem}
+    .s1-stat b{display:block;font-family:'Bebas Neue',sans-serif;font-size:2.8rem;color:var(--yel);line-height:1}
+    .s1-stat small{font-size:.82rem;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+
+    .s1-right{background:var(--yel);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:3rem;text-align:center;position:relative}
+    .s1-badge{font-family:'Space Mono',monospace;font-size:.8rem;font-weight:700;color:var(--blk);border:2px solid var(--blk);border-radius:4px;padding:.4rem .9rem;letter-spacing:.12em;margin-bottom:1.5rem}
+    .s1-anchor{font-size:clamp(8rem,16vw,13rem);line-height:1;display:inline-block;color:var(--blk);animation:float 4s ease-in-out infinite;filter:drop-shadow(0 20px 40px rgba(0,0,0,.3));user-select:none}
+    .s1-label{font-family:'Bebas Neue',sans-serif;font-size:2.4rem;color:var(--blk);letter-spacing:.15em;margin-top:1rem;line-height:1}
+    .s1-sublabel{font-family:'Space Mono',monospace;font-size:.78rem;font-weight:700;color:rgba(0,0,0,.65);letter-spacing:.1em;margin-top:.4rem}
+    .s1-tag-row{display:flex;gap:.5rem;margin-top:1.5rem}
+    .s1-tag-item{background:var(--blk);color:var(--yel);font-family:'Space Mono',monospace;font-size:.72rem;font-weight:700;padding:.35rem .75rem;border-radius:3px;letter-spacing:.08em}
+
+    .s1-bottom{grid-column:1/-1;background:var(--blk2);border-top:1px solid rgba(255,226,0,.1);padding:1rem 4rem;display:flex;align-items:center;gap:3rem}
+    .s1-bottom-item{display:flex;align-items:center;gap:.6rem;font-size:.78rem;color:var(--muted)}
+    .s1-bottom-item span{color:var(--yel);font-weight:700}
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       SLIDE 2 — PROBLEM
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .s2{grid-template-columns:380px 1fr;grid-template-rows:1fr auto}
+    .s2-left{padding:3rem;background:var(--yel);display:flex;flex-direction:column;justify-content:space-between}
+    .s2-left-top h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,5vw,4.5rem);color:var(--blk);line-height:1;margin-bottom:1rem}
+    .s2-left-top p{font-size:.98rem;color:rgba(0,0,0,.65);line-height:1.75}
+    .s2-big-num{font-family:'Bebas Neue',sans-serif;font-size:clamp(4rem,8vw,7rem);color:var(--blk);line-height:1}
+    .s2-big-label{font-size:.9rem;color:rgba(0,0,0,.5);letter-spacing:.08em;text-transform:uppercase;margin-top:.3rem}
+
+    .s2-right{padding:2.5rem 3rem;display:flex;flex-direction:column;justify-content:center;gap:1rem}
+    .s2-right h3{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--yel);letter-spacing:.05em;margin-bottom:.5rem}
+    .pain{background:var(--blk2);border:1px solid rgba(255,255,255,.05);border-left:3px solid var(--yel);border-radius:4px;padding:1rem 1.2rem;transition:background .2s,border-left-color .2s,transform .2s}
+    .pain:hover{background:var(--blk3);border-left-color:var(--red);transform:translateX(6px)}
+    .pain-head{display:flex;align-items:center;gap:.7rem;margin-bottom:.35rem}
+    .pain-icon{font-size:1.3rem}
+    .pain-title{font-weight:700;font-size:1rem}
+    .pain-desc{font-size:.9rem;color:var(--muted);line-height:1.65;padding-left:2rem}
+
+    .s2-bottom{grid-column:1/-1;background:var(--blk);border-top:3px solid var(--yel);padding:.9rem 3rem;display:flex;align-items:center;gap:.8rem}
+    .s2-insight{font-size:.97rem;line-height:1.6}
+    .s2-insight strong{color:var(--yel)}
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       SLIDE 3 — MEET ANCHOR
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .s3{grid-template-rows:auto 1fr auto}
+    .s3-top{background:var(--blk2);border-bottom:1px solid rgba(255,226,0,.1);padding:1.2rem 3rem;display:flex;align-items:center;justify-content:space-between}
+    .s3-top-label{font-family:'Space Mono',monospace;font-size:.78rem;color:var(--muted);letter-spacing:.1em}
+    .s3-top-tag{background:var(--yel);color:var(--blk);font-size:.75rem;font-weight:800;letter-spacing:.12em;padding:.35rem .9rem;border-radius:2px}
+
+    .s3-main{display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+    .s3-name-panel{background:var(--blk);display:flex;flex-direction:column;justify-content:center;padding:3rem 4rem;border-right:1px solid rgba(255,226,0,.1)}
+    .s3-logo{font-family:'Bebas Neue',sans-serif;font-size:clamp(5.5rem,13vw,10.5rem);line-height:.9;letter-spacing:.02em;color:var(--yel)}
+    .s3-full-form{font-family:'Space Mono',monospace;font-size:clamp(.82rem,1.1vw,1rem);color:rgba(255,255,255,.65);line-height:2.1;margin-top:1.2rem;letter-spacing:.04em}
+    .s3-full-form span{color:var(--yel);font-weight:700}
+    .s3-tagline{margin-top:2rem;font-size:clamp(1.15rem,2vw,1.45rem);line-height:1.65;color:var(--wht)}
+    .s3-tagline strong{color:var(--yel)}
+
+    .s3-right{display:grid;grid-template-rows:1fr 1fr;background:var(--blk2)}
+    .s3-right-top{padding:2.2rem 2.8rem;border-bottom:1px solid rgba(255,255,255,.05);display:flex;flex-direction:column;justify-content:center}
+    .s3-right-bottom{padding:2.2rem 2.8rem;display:flex;flex-direction:column;justify-content:center}
+    .s3-pill-row{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+    .s3-pill{border:1px solid rgba(255,226,0,.3);border-radius:3px;padding:.4rem .9rem;font-size:.85rem;color:var(--yel);letter-spacing:.06em;transition:background .2s,color .2s}
+    .s3-pill:hover{background:var(--yel);color:var(--blk)}
+    .s3-mini-title{font-family:'Bebas Neue',sans-serif;font-size:1.35rem;color:var(--wht);letter-spacing:.08em}
+
+    .s3-bottom{background:var(--yel);padding:1rem 3rem;display:flex;align-items:center;justify-content:space-between}
+    .s3-bottom p{font-family:'Bebas Neue',sans-serif;font-size:1.15rem;color:var(--blk);letter-spacing:.1em}
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       SLIDE 4 — THE DOCK
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .s4{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto}
+    .s4-header{grid-column:1/-1;padding:1.5rem 3rem 1rem;border-bottom:1px solid rgba(255,226,0,.1);display:flex;align-items:flex-end;justify-content:space-between}
+    .s4-header h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.2rem,4.5vw,3.4rem);color:var(--wht)}
+    .s4-header h2 span{color:var(--yel)}
+    .s4-header p{font-size:.95rem;color:var(--muted);max-width:360px;text-align:right;line-height:1.6}
+
+    .s4-dock{padding:2rem 3rem;display:flex;flex-direction:column;justify-content:center;align-items:center;border-right:1px solid rgba(255,226,0,.1);gap:1.5rem}
+    .dock-box{width:100%;max-width:300px;background:var(--blk2);border:1px solid rgba(255,226,0,.2);border-radius:12px;padding:2rem;text-align:center;position:relative;overflow:hidden;transition:border-color .3s,box-shadow .3s}
+    .dock-box:hover{border-color:var(--yel);box-shadow:0 0 30px rgba(255,226,0,.15)}
+    .dock-box::after{content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,226,0,.06),transparent);transition:left .5s}
+    .dock-box:hover::after{left:150%}
+    .dock-big-emoji{font-size:4rem;display:block;margin-bottom:1rem}
+    .dock-screen{background:var(--blk);border:1px solid rgba(255,226,0,.3);border-radius:6px;padding:.75rem 1rem;margin-bottom:1rem;font-family:'Space Mono',monospace;font-size:.82rem;color:var(--yel);text-align:left}
+    .dock-screen .cursor{display:inline-block;animation:blink-line 1s infinite}
+    .led-strip{display:flex;justify-content:center;gap:.5rem}
+    .led{width:10px;height:10px;border-radius:50%;animation:blink-line 2s ease-in-out infinite}
+    .led.r{background:#FF2D2D;animation-delay:0s}
+    .led.g{background:#00FF87;animation-delay:.4s}
+    .led.y{background:var(--yel);animation-delay:.8s}
+    .led.b{background:#38BDF8;animation-delay:1.2s}
+
+    .dock-label{font-size:.85rem;color:var(--muted);margin-top:.8rem}
+
+    .s4-features{padding:1.8rem 3rem;display:flex;flex-direction:column;justify-content:center;gap:.68rem}
+    .feat{background:var(--blk2);border:1px solid rgba(255,255,255,.05);border-radius:6px;padding:.85rem 1.1rem;display:flex;align-items:center;gap:1rem;cursor:default;transition:background .2s,border-color .2s,transform .2s}
+    .feat:hover{background:var(--blk3);border-color:var(--yel);transform:translateX(6px)}
+    .feat-icon{width:40px;height:40px;background:rgba(255,226,0,.1);border-radius:4px;display:grid;place-items:center;font-size:1.15rem;flex-shrink:0;transition:background .2s}
+    .feat:hover .feat-icon{background:var(--yel)}
+    .feat-text strong{display:block;font-size:.98rem;font-weight:700}
+    .feat-text span{font-size:.86rem;color:var(--muted);line-height:1.4}
+
+    .s4-foot{grid-column:1/-1;background:var(--yel);padding:.85rem 3rem;display:flex;align-items:center;gap:1rem}
+    .s4-foot p{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:var(--blk);letter-spacing:.08em}
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       SLIDE 5 — THE BAND
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .s5{grid-template-rows:auto 1fr auto}
+    .s5-head{padding:1.5rem 3rem 1rem;border-bottom:1px solid rgba(255,226,0,.1);display:flex;align-items:flex-end;gap:1rem}
+    .s5-head h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.2rem,4.5vw,3.4rem)}
+    .s5-head h2 span{color:var(--yel)}
+    .s5-head p{font-size:.95rem;color:var(--muted);line-height:1.65;max-width:460px;margin-left:auto}
+
+    .s5-body{display:grid;grid-template-columns:repeat(3,1fr);gap:0;overflow:hidden}
+    .band-col{padding:2.2rem 2.8rem;display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid rgba(255,255,255,.05);transition:background .3s}
+    .band-col:last-child{border-right:none}
+    .band-col:hover{background:var(--blk2)}
+    .band-col-top{}
+    .band-num{font-family:'Bebas Neue',sans-serif;font-size:4.5rem;color:rgba(255,226,0,.15);line-height:1;margin-bottom:.5rem}
+    .band-col:hover .band-num{color:var(--yel)}
+    .band-col h3{font-family:'Bebas Neue',sans-serif;font-size:1.65rem;color:var(--wht);letter-spacing:.05em;margin-bottom:.7rem}
+    .band-col p{font-size:.95rem;color:var(--muted);line-height:1.75}
+    .band-col-bottom{margin-top:1.8rem}
+    .band-tag{display:inline-block;border:1px solid rgba(255,226,0,.3);border-radius:3px;padding:.4rem .85rem;font-size:.8rem;color:var(--yel);letter-spacing:.06em;transition:background .2s,color .2s}
+    .band-col:hover .band-tag{background:var(--yel);color:var(--blk)}
+
+    .s5-quote{grid-column:1/-1;background:var(--blk2);border-top:3px solid var(--yel);padding:1.3rem 3rem;font-family:'Bebas Neue',sans-serif;font-size:clamp(1.15rem,2.2vw,1.55rem);color:var(--yel);letter-spacing:.05em}
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       SLIDE 6 — AI / JARVIS
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .s6{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto}
+    .s6-head{grid-column:1/-1;padding:1.5rem 3rem 1rem;border-bottom:1px solid rgba(255,226,0,.1);display:flex;align-items:flex-end;justify-content:space-between}
+    .s6-head h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.2rem,4.5vw,3.4rem)}
+    .s6-head h2 span{color:var(--yel)}
+    .s6-head p{font-size:.95rem;color:var(--muted);max-width:380px;text-align:right;line-height:1.6}
+
+    .s6-left{padding:2rem 3rem;display:flex;flex-direction:column;gap:1.1rem;justify-content:center;border-right:1px solid rgba(255,226,0,.1)}
+    .ai-card{background:var(--blk2);border:1px solid rgba(255,255,255,.05);border-radius:6px;padding:1.1rem 1.3rem;transition:background .2s,border-color .2s,transform .2s;cursor:default}
+    .ai-card:hover{background:var(--blk3);border-color:var(--yel);transform:translateX(6px)}
+    .ai-card-head{display:flex;align-items:center;gap:.8rem;margin-bottom:.4rem}
+    .ai-card-icon{width:36px;height:36px;background:var(--yel);border-radius:3px;display:grid;place-items:center;font-size:1.1rem;flex-shrink:0}
+    .ai-card h4{font-size:1.05rem;font-weight:700}
+    .ai-card p{font-size:.9rem;color:var(--muted);line-height:1.65;padding-left:2.8rem}
+
+    .s6-right{padding:2rem 3rem;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.6rem}
+    .brain-ring-wrap{position:relative;width:240px;height:240px}
+    .brain-ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,226,0,.25);animation:spin-slow linear infinite}
+    .brain-ring:nth-child(1){animation-duration:10s}
+    .brain-ring:nth-child(2){inset:-20px;border-style:dashed;opacity:.4;animation-duration:18s;animation-direction:reverse}
+    .brain-ring:nth-child(3){inset:-40px;opacity:.15;animation-duration:26s}
+    .brain-ring-dot{position:absolute;top:-5px;left:calc(50% - 5px);width:10px;height:10px;border-radius:50%;background:var(--yel);box-shadow:0 0 12px var(--yel)}
+    .brain-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:4.5rem;animation:float 3s ease-in-out infinite}
+    .focus-dna{background:var(--blk2);border:1px solid var(--yel);border-radius:6px;padding:1.2rem 1.6rem;font-family:'Space Mono',monospace;font-size:.82rem;line-height:1.8;color:var(--yel);width:100%;max-width:270px;text-align:center}
+    .focus-dna span{display:block;color:var(--muted);font-size:.72rem;margin-bottom:.4rem}
+
+    .s6-foot{grid-column:1/-1;background:var(--yel);padding:.85rem 3rem;display:flex;align-items:center;gap:1rem}
+    .s6-foot p{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:var(--blk);letter-spacing:.08em}
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       SLIDE 7 — PRIVACY
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .s7{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto}
+    .s7-head{grid-column:1/-1;padding:1.5rem 3rem 1rem;border-bottom:1px solid rgba(255,226,0,.1)}
+    .s7-head h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.2rem,4.5vw,3.4rem)}
+    .s7-head h2 span{color:var(--yel)}
+
+    .s7-left{padding:2.5rem 3rem;display:flex;flex-direction:column;justify-content:center;gap:1.2rem;border-right:1px solid rgba(255,226,0,.1)}
+    .priv{background:var(--blk2);border:1px solid rgba(255,255,255,.05);border-radius:6px;padding:1.1rem 1.3rem;transition:background .2s,border-color .2s,transform .2s;cursor:default}
+    .priv:hover{background:var(--blk3);border-color:var(--grn);transform:translateX(6px)}
+    .priv-head{display:flex;align-items:center;gap:.8rem;margin-bottom:.4rem}
+    .priv-num{font-family:'Bebas Neue',sans-serif;font-size:2.4rem;color:rgba(0,255,135,.2);line-height:1;width:44px;text-align:center}
+    .priv:hover .priv-num{color:var(--grn)}
+    .priv h4{font-size:1.05rem;font-weight:700}
+    .priv p{font-size:.9rem;color:var(--muted);line-height:1.65;padding-left:3.4rem}
+
+    .s7-right{padding:2.5rem 3rem;display:flex;flex-direction:column;justify-content:center;gap:1.6rem}
+    .fed-box{background:var(--blk2);border:1px solid rgba(255,226,0,.2);border-radius:8px;padding:1.6rem;font-family:'Space Mono',monospace;font-size:.84rem;color:var(--muted);line-height:2}
+    .fed-box .highlight{color:var(--yel)}
+    .fed-box .comment{color:rgba(255,255,255,.25)}
+    .s7-quote{background:var(--yel);border-radius:6px;padding:1.3rem 1.6rem;font-family:'Bebas Neue',sans-serif;font-size:1.25rem;color:var(--blk);letter-spacing:.05em;line-height:1.45}
+
+    .s7-foot{grid-column:1/-1;background:var(--blk2);border-top:3px solid var(--yel);padding:1rem 3rem;display:flex;align-items:center;gap:1rem}
+    .s7-foot p{font-size:.92rem;color:var(--muted)}
+    .s7-foot p strong{color:var(--yel)}
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       SLIDE 7 — TECH STACK & MATERIALS
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .s-stack{grid-template-rows:auto 1fr auto}
+    .s-stack-head{padding:1.5rem 3rem 1rem;border-bottom:1px solid rgba(255,226,0,.1);display:flex;align-items:flex-end;justify-content:space-between}
+    .s-stack-head h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.2rem,4.5vw,3.4rem)}
+    .s-stack-head h2 span{color:var(--yel)}
+    .s-stack-head p{font-size:.92rem;color:var(--muted);max-width:440px;text-align:right;line-height:1.6}
+    .s-stack-body{padding:1.8rem 3rem;display:grid;grid-template-columns:1.15fr 1fr;gap:2rem;overflow:hidden}
+    .stack-col{background:var(--blk2);border:1px solid rgba(255,255,255,.05);border-radius:10px;padding:1.6rem;display:flex;flex-direction:column;gap:1.1rem;transition:border-color .25s,transform .25s}
+    .stack-col:hover{border-color:var(--yel);transform:translateY(-4px);box-shadow:0 12px 30px rgba(255,226,0,.1)}
+    .stack-col-title{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--yel);padding-bottom:.6rem}
+    .stack-col-title h3{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--wht);letter-spacing:.05em}
+    .stack-col-title span{font-family:'Space Mono',monospace;font-size:.72rem;background:var(--yel);color:var(--blk);font-weight:700;padding:.2rem .6rem;border-radius:3px}
+    .stack-section h4{font-family:'Space Mono',monospace;font-size:.78rem;color:var(--yel);margin-bottom:.45rem;letter-spacing:.08em}
+    .stack-list{display:flex;flex-direction:column;gap:.4rem}
+    .stack-item{display:flex;align-items:baseline;justify-content:space-between;font-size:.85rem;border-bottom:1px dashed rgba(255,255,255,.07);padding-bottom:.3rem}
+    .stack-item-name{font-weight:700;color:var(--wht)}
+    .stack-item-detail{color:var(--muted);font-size:.8rem;font-family:'Space Mono',monospace}
+    .s-stack-foot{background:var(--blk2);border-top:1px solid rgba(255,226,0,.1);padding:1rem 3rem;display:flex;gap:2rem}
+    .s-stack-foot-item{font-size:.86rem;color:var(--muted)}.s-stack-foot-item strong{color:var(--yel)}
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       SLIDE 8 — THE COMPANION APP
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .s-app{grid-template-rows:auto 1fr auto}
+    .s-app-head{padding:1.5rem 3rem 1rem;border-bottom:1px solid rgba(255,226,0,.1);display:flex;align-items:flex-end;justify-content:space-between}
+    .s-app-head h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.2rem,4.5vw,3.4rem)}
+    .s-app-head h2 span{color:var(--yel)}
+    .s-app-head p{font-size:.92rem;color:var(--muted);max-width:440px;text-align:right;line-height:1.6}
+    .s-app-body{padding:1.8rem 3rem;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr auto;gap:1.1rem;align-content:start}
+    .app-card{background:var(--blk2);border:1px solid rgba(255,255,255,.05);border-radius:10px;padding:1.5rem 1.2rem;display:flex;flex-direction:column;gap:.7rem;transition:background .25s,border-color .25s,transform .25s}
+    .app-card:hover{background:var(--blk3);border-color:var(--yel);transform:translateY(-6px);box-shadow:0 12px 30px rgba(255,226,0,.1)}
+    .app-icon-wrap{width:48px;height:48px;background:rgba(255,226,0,.1);border-radius:6px;display:grid;place-items:center;font-size:1.45rem;transition:background .2s}
+    .app-card:hover .app-icon-wrap{background:var(--yel)}
+    .app-card h3{font-family:'Bebas Neue',sans-serif;font-size:1.35rem;letter-spacing:.05em;color:var(--wht)}
+    .app-card p{font-size:.88rem;color:var(--muted);line-height:1.65;flex:1}
+    .app-badge{display:inline-block;background:rgba(255,226,0,.12);border:1px solid rgba(255,226,0,.25);border-radius:3px;font-size:.75rem;color:var(--yel);padding:.25rem .6rem;letter-spacing:.06em;transition:background .2s,color .2s}
+    .app-card:hover .app-badge{background:var(--yel);color:var(--blk)}
+    .s-app-bar{grid-column:1/-1;background:var(--yel);border-radius:8px;padding:1.2rem 1.6rem;display:flex;align-items:center;justify-content:space-between}
+    .s-app-bar h3{font-family:'Bebas Neue',sans-serif;font-size:1.35rem;color:var(--blk);letter-spacing:.05em}
+    .s-app-bar p{font-size:.92rem;color:rgba(0,0,0,.7);max-width:550px;line-height:1.6}
+    .s-app-bar .badge{background:var(--blk);color:var(--yel);font-size:.75rem;padding:.35rem .8rem;border-radius:3px;letter-spacing:.08em;font-weight:700}
+    .s-app-foot{background:var(--blk2);border-top:1px solid rgba(255,226,0,.1);padding:1rem 3rem;display:flex;gap:2rem}
+    .s-app-foot-item{font-size:.86rem;color:var(--muted)}.s-app-foot-item strong{color:var(--yel)}
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       SLIDE 9 — PRIVACY
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .s8{grid-template-rows:auto 1fr auto}
+    .s8-head{padding:1.5rem 3rem 1rem;border-bottom:1px solid rgba(255,226,0,.1);display:flex;align-items:flex-end;justify-content:space-between}
+    .s8-head h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.2rem,4.5vw,3.4rem)}
+    .s8-head h2 span{color:var(--yel)}
+    .s8-head p{font-size:.92rem;color:var(--muted);max-width:400px;text-align:right;line-height:1.6}
+
+    .s8-body{padding:2rem 3rem;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr auto;gap:1.1rem;align-content:start}
+    .eco{background:var(--blk2);border:1px solid rgba(255,255,255,.05);border-radius:8px;padding:1.4rem 1.2rem;transition:background .25s,border-color .25s,transform .25s;cursor:default;display:flex;flex-direction:column;gap:.7rem}
+    .eco:hover{background:var(--blk3);border-color:var(--yel);transform:translateY(-6px);box-shadow:0 12px 30px rgba(255,226,0,.1)}
+    .eco-icon-wrap{width:48px;height:48px;background:rgba(255,226,0,.1);border-radius:6px;display:grid;place-items:center;font-size:1.45rem;transition:background .2s}
+    .eco:hover .eco-icon-wrap{background:var(--yel)}
+    .eco h3{font-family:'Bebas Neue',sans-serif;font-size:1.35rem;letter-spacing:.05em;color:var(--wht)}
+    .eco p{font-size:.88rem;color:var(--muted);line-height:1.65;flex:1}
+    .eco-badge{display:inline-block;background:rgba(255,226,0,.12);border:1px solid rgba(255,226,0,.25);border-radius:3px;font-size:.75rem;color:var(--yel);padding:.25rem .6rem;letter-spacing:.06em;transition:background .2s,color .2s}
+    .eco:hover .eco-badge{background:var(--yel);color:var(--blk)}
+
+    .s8-collective{grid-column:1/-1;background:var(--yel);border-radius:8px;padding:1.3rem 1.6rem;display:flex;align-items:center;justify-content:space-between}
+    .s8-collective h3{font-family:'Bebas Neue',sans-serif;font-size:1.45rem;color:var(--blk);letter-spacing:.05em}
+    .s8-collective p{font-size:.92rem;color:rgba(0,0,0,.7);max-width:540px;line-height:1.65}
+    .s8-collective .badge{background:var(--blk);color:var(--yel);font-size:.75rem;padding:.35rem .8rem;border-radius:3px;letter-spacing:.08em;font-weight:700}
+
+    .s8-foot{background:var(--blk2);border-top:1px solid rgba(255,226,0,.1);padding:1rem 3rem;display:flex;gap:2rem}
+    .s8-foot-item{font-size:.86rem;color:var(--muted)}.s8-foot-item strong{color:var(--yel)}
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       SLIDE 9 — VISION
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .s9{grid-template-columns:1fr 1fr;grid-template-rows:1fr auto}
+    .s9-left{background:var(--yel);padding:4rem;display:flex;flex-direction:column;justify-content:space-between}
+    .s9-big{font-family:'Bebas Neue',sans-serif;font-size:clamp(3.2rem,6.2vw,5.8rem);color:var(--blk);line-height:1;letter-spacing:.02em}
+    .s9-big em{color:rgba(0,0,0,.25);font-style:normal}
+    .s9-sub{font-size:1.02rem;color:rgba(0,0,0,.7);line-height:1.75;margin-top:1.5rem;max-width:420px}
+    .s9-names{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.5rem}
+    .s9-name{background:rgba(0,0,0,.1);border-radius:3px;padding:.45rem .95rem;font-size:.88rem;font-weight:700;color:var(--blk);letter-spacing:.05em;transition:background .2s}
+    .s9-name:hover{background:rgba(0,0,0,.2)}
+    .s9-author{font-family:'Space Mono',monospace;font-size:.78rem;color:rgba(0,0,0,.5);letter-spacing:.08em;border-top:1px solid rgba(0,0,0,.15);padding-top:1rem;margin-top:auto}
+
+    .s9-right{padding:3rem 4rem;display:flex;flex-direction:column;justify-content:center;gap:1.6rem}
+    .s9-statement{font-size:clamp(1.15rem,2vw,1.45rem);line-height:1.85;color:var(--wht)}
+    .s9-statement span{color:var(--yel);font-weight:700}
+    .s9-divider{width:100%;height:1px;background:rgba(255,226,0,.15)}
+    .s9-call{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.5rem,2.7vw,2.2rem);color:var(--yel);letter-spacing:.05em;line-height:1.35}
+
+    .s9-foot{grid-column:1/-1;background:var(--blk2);border-top:1px solid rgba(255,226,0,.1);padding:1rem 3rem;display:flex;align-items:center;gap:2rem}
+    .s9-foot-item{font-size:.88rem;color:var(--muted)}.s9-foot-item strong{color:var(--wht)}
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       SLIDE 10 — CLOSE
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .s10{grid-template-columns:1fr 1fr;grid-template-rows:1fr auto}
+    .s10-left{background:var(--blk);display:flex;flex-direction:column;justify-content:center;padding:3.5rem 4rem;border-right:1px solid rgba(255,226,0,.1);gap:1.5rem}
+    .s10-logo{font-family:'Bebas Neue',sans-serif;font-size:clamp(6rem,13vw,11rem);color:var(--wht);line-height:.88;letter-spacing:.02em;text-shadow:0 0 60px rgba(255,226,0,.25)}
+    .s10-logo span{color:var(--yel)}
+    .s10-full{font-family:'Space Mono',monospace;font-size:clamp(.88rem,1.2vw,1.05rem);color:rgba(255,255,255,.65);line-height:2.1;letter-spacing:.04em;border-left:3px solid var(--yel);padding-left:1.2rem}
+    .s10-full .hl{color:var(--yel);font-weight:700}
+    .s10-right{background:var(--yel);display:flex;flex-direction:column;justify-content:center;padding:4rem;gap:1.5rem}
+    .s10-tagline{font-family:'Bebas Neue',sans-serif;font-size:clamp(2rem,3.8vw,3.2rem);color:var(--blk);line-height:1.1;letter-spacing:.02em}
+    .s10-tagline em{color:var(--blk);font-style:normal;text-decoration:underline;text-underline-offset:6px;text-decoration-color:rgba(0,0,0,0.3)}
+    .s10-meta{display:flex;flex-direction:column;gap:.8rem;margin-top:1rem}
+    .s10-meta-item{display:flex;align-items:center;gap:.8rem;font-size:.95rem;color:rgba(0,0,0,.7)}
+    .s10-meta-item strong{color:var(--blk)}
+    .s10-meta-dot{width:7px;height:7px;border-radius:50%;background:var(--blk);flex-shrink:0}
+    .s10-presenter{background:rgba(255,226,0,.08);border:1px solid rgba(255,226,0,.25);border-radius:6px;padding:1.1rem 1.4rem;display:inline-block;width:fit-content}
+    .s10-presenter-label{font-family:'Space Mono',monospace;font-size:.75rem;color:var(--yel);letter-spacing:.15em;font-weight:700;margin-bottom:.3rem}
+    .s10-presenter-name{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--wht);letter-spacing:.08em;line-height:1}
+    .s10-presenter-details{font-family:'Space Mono',monospace;font-size:.85rem;color:rgba(255,255,255,.75);margin-top:.4rem}
+    .s10-foot{grid-column:1/-1;background:var(--blk2);border-top:4px solid var(--yel);padding:1.1rem 3rem;display:flex;align-items:center;justify-content:space-between}
+    .s10-foot-l{font-family:'Bebas Neue',sans-serif;font-size:1.25rem;letter-spacing:.12em;color:var(--yel)}
+    .s10-foot-r{font-family:'Space Mono',monospace;font-size:.78rem;color:var(--muted);letter-spacing:.08em}
+  
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       SLIDE 4 — THE DOCK (SPLIT SCREEN: BLACK LEFT / YELLOW RIGHT)
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .s4{grid-template-columns:1.06fr .94fr;grid-template-rows:1fr auto}
+    .s4-left{background:var(--blk);padding:2.2rem 2.8rem;display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid rgba(255,226,0,.15)}
+    .s4-head-left h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.4rem,4.2vw,3.4rem);color:var(--wht);line-height:1}
+    .s4-head-left h2 span{color:var(--yel)}
+    .s4-head-left p{font-size:.9rem;color:var(--muted);line-height:1.55;margin-top:.4rem;max-width:540px}
+
+    .s4-left-body{display:grid;grid-template-columns:1fr 1.08fr;gap:1.1rem;margin:1.1rem 0}
+    .dock-visual-col{display:flex;flex-direction:column;gap:.9rem}
+    .dock-box{background:var(--blk2);border:1px solid rgba(255,226,0,.2);border-radius:10px;padding:1.2rem 1.3rem;text-align:center;position:relative;overflow:hidden}
+    .dock-big-emoji{font-size:2.5rem;display:block;margin-bottom:.4rem}
+    .dock-screen{background:var(--blk);border:1px solid rgba(255,226,0,.3);border-radius:6px;padding:.6rem .8rem;margin-bottom:.6rem;font-family:'Space Mono',monospace;font-size:.76rem;color:var(--yel);text-align:left}
+    .dock-screen .cursor{display:inline-block;animation:blink-line 1s infinite}
+    .led-strip{display:flex;justify-content:center;gap:.4rem}
+    .led{width:8px;height:8px;border-radius:50%;animation:blink-line 2s ease-in-out infinite}
+    .dock-label{font-size:.75rem;color:var(--muted);margin-top:.45rem}
+
+    .terminal-box{background:var(--blk2);border:1px solid rgba(255,226,0,.15);border-radius:8px;padding:1rem 1.1rem;font-family:'Space Mono',monospace;font-size:.74rem;line-height:1.6;color:var(--muted)}
+    .terminal-box p.hl{color:var(--yel);font-weight:700;margin-bottom:.25rem}
+
+    .dock-bom-col{background:var(--blk2);border:1px solid rgba(255,226,0,.25);border-radius:10px;padding:1.2rem 1.3rem;display:flex;flex-direction:column;justify-content:space-between}
+    .bom-header{border-bottom:1.5px solid var(--yel);padding-bottom:.45rem;margin-bottom:.6rem;display:flex;align-items:center;justify-content:space-between}
+    .bom-header h4{font-family:'Space Mono',monospace;font-size:.82rem;color:var(--yel);font-weight:700}
+    .bom-badge{font-family:'Space Mono',monospace;font-size:.68rem;background:var(--yel);color:var(--blk);font-weight:700;padding:.15rem .45rem;border-radius:3px}
+    .bom-list{display:flex;flex-direction:column;gap:.48rem}
+    .bom-item{display:flex;align-items:baseline;justify-content:space-between;font-size:.78rem;border-bottom:1px dashed rgba(255,255,255,.07);padding-bottom:.3rem}
+    .bom-name{font-weight:700;color:var(--wht)}
+    .bom-cost{color:var(--yel);font-family:'Space Mono',monospace;font-size:.76rem;font-weight:700}
+    .bom-total{background:rgba(255,226,0,.1);border:1px solid rgba(255,226,0,.3);border-radius:4px;padding:.55rem .7rem;font-family:'Space Mono',monospace;font-size:.78rem;color:var(--yel);font-weight:700;text-align:center;margin-top:.6rem}
+
+    .s4-right{background:var(--yel);padding:2.2rem 2.8rem;display:flex;flex-direction:column;justify-content:space-between}
+    .s4-head-right h3{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.9rem,3.2vw,2.6rem);color:var(--blk);line-height:1}
+    .s4-head-right p{font-size:.88rem;color:rgba(0,0,0,.75);margin-top:.3rem;line-height:1.45}
+    .s4-cards{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:1rem 0}
+    .s4-card{background:var(--blk);border-radius:8px;padding:.85rem 1rem;display:flex;align-items:flex-start;gap:.75rem;box-shadow:0 6px 18px rgba(0,0,0,.15);transition:transform .2s}
+    .s4-card:hover{transform:translateY(-2px)}
+    .s4-card-icon{font-size:1.25rem;flex-shrink:0;line-height:1;margin-top:2px}
+    .s4-card-content strong{display:block;font-size:.86rem;color:#ffffff;font-weight:700;line-height:1.25}
+    .s4-card-content span{display:block;font-size:.76rem;color:#ccc;line-height:1.4;margin-top:3px}
+    .s4-right-bar{background:rgba(0,0,0,.08);border:1.5px solid rgba(0,0,0,.25);border-radius:6px;padding:.7rem 1.1rem;font-size:.82rem;color:var(--blk);font-weight:700;display:flex;align-items:center;justify-content:space-between}
+
+    .s4-foot{grid-column:1/-1;background:var(--blk2);border-top:2px solid var(--yel);padding:.85rem 3rem;display:flex;align-items:center;justify-content:space-between}
+    .s4-foot p{font-family:'Bebas Neue',sans-serif;font-size:1.05rem;color:var(--yel);letter-spacing:.08em}
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       SLIDE 5 — THE BAND (SPLIT SCREEN: BLACK LEFT / YELLOW RIGHT)
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .s5{grid-template-columns:1.06fr .94fr;grid-template-rows:1fr auto}
+    .s5-left{background:var(--blk);padding:2.2rem 2.8rem;display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid rgba(255,226,0,.15)}
+    .s5-head-left h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.4rem,4.2vw,3.4rem);color:var(--wht);line-height:1}
+    .s5-head-left h2 span{color:var(--yel)}
+    .s5-head-left p{font-size:.9rem;color:var(--muted);line-height:1.55;margin-top:.4rem;max-width:540px}
+
+    .s5-left-body{display:grid;grid-template-columns:1fr 1.08fr;gap:1.1rem;margin:1.1rem 0}
+    .band-visual-col{display:flex;flex-direction:column;gap:.9rem}
+    .band-box{background:var(--blk2);border:1px solid rgba(255,226,0,.2);border-radius:10px;padding:1.2rem 1.3rem;text-align:center;position:relative;overflow:hidden}
+    .band-big-emoji{font-size:2.5rem;display:block;margin-bottom:.4rem}
+    .band-screen{background:var(--blk);border:1px solid rgba(255,226,0,.3);border-radius:6px;padding:.6rem .8rem;margin-bottom:.6rem;font-family:'Space Mono',monospace;font-size:.76rem;color:var(--yel);text-align:left}
+    .band-label{font-size:.75rem;color:var(--muted);margin-top:.45rem}
+
+    .band-bom-col{background:var(--blk2);border:1px solid rgba(255,226,0,.25);border-radius:10px;padding:1.2rem 1.3rem;display:flex;flex-direction:column;justify-content:space-between}
+    .s5-right{background:var(--yel);padding:2.2rem 2.8rem;display:flex;flex-direction:column;justify-content:space-between}
+    .s5-head-right h3{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.9rem,3.2vw,2.6rem);color:var(--blk);line-height:1}
+    .s5-head-right p{font-size:.88rem;color:rgba(0,0,0,.75);margin-top:.3rem;line-height:1.45}
+    .s5-cards{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:1rem 0}
+    .s5-card{background:var(--blk);border-radius:8px;padding:.85rem 1rem;display:flex;align-items:flex-start;gap:.75rem;box-shadow:0 6px 18px rgba(0,0,0,.15);transition:transform .2s}
+    .s5-card:hover{transform:translateY(-2px)}
+    .s5-card-icon{font-size:1.25rem;flex-shrink:0;line-height:1;margin-top:2px}
+    .s5-card-content strong{display:block;font-size:.86rem;color:#ffffff;font-weight:700;line-height:1.25}
+    .s5-card-content span{display:block;font-size:.76rem;color:#ccc;line-height:1.4;margin-top:3px}
+    .s5-right-bar{background:rgba(0,0,0,.08);border:1.5px solid rgba(0,0,0,.25);border-radius:6px;padding:.7rem 1.1rem;font-size:.82rem;color:var(--blk);font-weight:700;display:flex;align-items:center;justify-content:space-between}
+
+    .s5-foot{grid-column:1/-1;background:var(--blk2);border-top:2px solid var(--yel);padding:.85rem 3rem;display:flex;align-items:center;justify-content:space-between}
+    .s5-foot p{font-family:'Bebas Neue',sans-serif;font-size:1.05rem;color:var(--yel);letter-spacing:.08em}
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       SLIDE 7 — FEASIBILITY & PRIVACY (SPLIT SCREEN: BLACK LEFT / YELLOW RIGHT)
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+    .s7-split{grid-template-columns:1fr 1fr;grid-template-rows:1fr auto}
+    .s7-left{background:var(--blk);padding:3rem 3.8rem;display:flex;flex-direction:column;justify-content:center;gap:1.4rem;border-right:1px solid rgba(255,226,0,.15)}
+    .s7-left h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.6rem,4.8vw,4.2rem);color:var(--wht);line-height:1}
+    .s7-left h2 span{color:var(--yel)}
+    .s7-left p.sub{font-size:.95rem;color:var(--muted);line-height:1.65;max-width:480px}
+    .s7-budget-table{display:flex;flex-direction:column;gap:.55rem}
+    .s7-budget-row{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:.45rem;border-bottom:1px dashed rgba(255,255,255,.08);font-size:.92rem}
+    .s7-budget-name{color:var(--wht);font-weight:700}
+    .s7-budget-val{color:var(--yel);font-family:'Space Mono',monospace;font-weight:700;font-size:.92rem}
+    .s7-left-callout{background:rgba(255,226,0,.08);border-left:3px solid var(--yel);border-radius:4px;padding:.9rem 1.2rem;font-size:.85rem;color:var(--wht);line-height:1.6}
+
+    .s7-right{background:var(--yel);padding:3rem 3.8rem;display:flex;flex-direction:column;justify-content:center;gap:1.4rem}
+    .s7-right h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.6rem,4.8vw,4.2rem);color:var(--blk);line-height:1}
+    .s7-right h2 em{color:var(--blk);font-style:normal;text-decoration:underline;text-underline-offset:6px;text-decoration-color:rgba(0,0,0,0.3)}
+    .s7-right p.sub{font-size:.95rem;color:rgba(0,0,0,.75);line-height:1.65;max-width:480px}
+    .s7-priv-cards{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+    .s7-priv-card{background:var(--blk);border-radius:8px;padding:.9rem 1.1rem;display:flex;flex-direction:column;gap:.35rem;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+    .s7-priv-card strong{font-size:.88rem;color:#ffffff;font-weight:700}
+    .s7-priv-card span{font-size:.78rem;color:#ccc;line-height:1.45}
+    .s7-right-hero{background:#000000;border-left:4px solid var(--yel);border-radius:8px;padding:1.1rem 1.4rem;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+    .s7-right-hero h5{color:var(--yel);font-family:'Space Mono',monospace;font-size:.84rem;font-weight:700;margin-bottom:.35rem}
+    .s7-right-hero p{color:#ffffff;font-size:.86rem;line-height:1.6}
+
+    .s7-foot{grid-column:1/-1;background:var(--blk2);border-top:2px solid var(--yel);padding:.85rem 3rem;display:flex;align-items:center;justify-content:space-between}
+    .s7-foot p{font-family:'Bebas Neue',sans-serif;font-size:1.05rem;color:var(--yel);letter-spacing:.08em}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="prog"></div>
+<nav id="nav">
+  <div class="nav-pill" id="slide-counter">01 / 10</div>
+  <button class="nav-btn" id="prev-btn">&#8592;</button>
+  <button class="nav-btn" id="next-btn">&#8594;</button>
+</nav>
+
+<script src="./react.production.min.js"></script>
+<script>if(!window.React) document.write('<script src="https://unpkg.com/react@18/umd/react.production.min.js"><\\/script>');</script>
+<script src="./react-dom.production.min.js"></script>
+<script>if(!window.ReactDOM) document.write('<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"><\\/script>');</script>
+<script>
+const {createElement:h,useState,useEffect}=React;
+
+/* ── Slide 1: Hook ─────────────────────────────────── */
+const S1=()=>h('div',{className:'slide s1'},
+  h('span',{className:'slide-no'},'01 — THE HOOK'),
+  h('div',{className:'s1-left'},
+    h('div',{className:'tag a'},'ATTENTION SANCTUARY · OPEN HARDWARE + AI'),
+    h('h1',{className:'s1-hero a'},
+      'THE\nWORLD\nCAN\'T\n',h('span',{className:'y'},'FOCUS.')
+    ),
+    h('p',{className:'s1-sub a'},
+      '"Right now, 400 million people desperately want to focus. They sit down. They know what needs to be done. And they just... can\'t start. That\'s not laziness. That\'s ADHD — and the world has never once built the right tools for it."'
+    ),
+    h('div',{className:'s1-stat-row a'},
+      h('div',{className:'s1-stat'},h('b',null,'400M+'),h('small',null,'People with ADHD worldwide')),
+      h('div',{className:'s1-stat'},h('b',null,'1 in 5'),h('small',null,'People are neurodivergent')),
+      h('div',{className:'s1-stat'},h('b',null,'$300B'),h('small',null,'Lost productivity annually'))
+    )
+  ),
+  h('div',{className:'s1-right'},
+    h('div',{className:'s1-badge'},'OPEN HARDWARE & ASSISTIVE AI · 2026'),
+    h('span',{className:'s1-anchor'},'⚓'),
+    h('p',{className:'s1-label'},'ANCHOR · 2026'),
+    h('p',{className:'s1-sublabel'},'AN ATTENTION SANCTUARY FOR FOCUS'),
+    h('div',{className:'s1-tag-row'},
+      h('span',{className:'s1-tag-item'},'HARDWARE DOCK'),
+      h('span',{className:'s1-tag-item'},'WRISTBAND'),
+      h('span',{className:'s1-tag-item'},'LOCAL AI')
+    )
+  ),
+  h('div',{className:'s1-bottom'},
+    ...['ADHD','NEURODIVERGENCE','FOCUS','TASK PARALYSIS','TIME BLINDNESS','INNOVATION'].map((t,i)=>
+      h('div',{className:'s1-bottom-item',key:i},h('span',null,'▸'),t)
+    )
+  )
+);
+
+/* ── Slide 2: Problem ──────────────────────────────── */
+const S2=()=>h('div',{className:'slide s2'},
+  h('span',{className:'slide-no'},'02 — THE PROBLEM'),
+  h('div',{className:'s2-left a'},
+    h('div',{className:'s2-left-top'},
+      h('h2',null,'THE\nBROKEN\nREALITY'),
+      h('p',null,'Every tool built to help people with ADHD requires you to be focused enough to use it. That\'s the fundamental paradox nobody has solved. Until now.')
+    ),
+    h('div',null,
+      h('div',{className:'s2-big-num'},'400M'),
+      h('div',{className:'s2-big-label'},'people waiting for the right solution')
+    )
+  ),
+  h('div',{className:'s2-right'},
+    h('h3',{className:'a'},'THE 5 DAILY STRUGGLES'),
+    ...[
+      ['🧊','Task Paralysis','Can\'t start a task — even when desperately wanting to. The brain just freezes.'],
+      ['⏳','Time Blindness','Hours vanish without warning. Deadlines appear out of nowhere. Every single day.'],
+      ['🌪️','Emotional Overwhelm','Too many tasks at once doesn\'t motivate — it completely shuts you down.'],
+      ['🔑','Losing Everything','Keys, books, notes, thoughts. Gone. Multiple times a day.'],
+      ['📵','Distraction Spiral','One notification and the entire focus session crashes. Zero recovery path.'],
+    ].map(([icon,title,desc],i)=>
+      h('div',{className:'pain a',key:i},
+        h('div',{className:'pain-head'},
+          h('span',{className:'pain-icon'},icon),
+          h('span',{className:'pain-title'},title)
+        ),
+        h('p',{className:'pain-desc'},desc)
+      )
+    )
+  ),
+  h('div',{className:'s2-bottom'},
+    h('span',{style:{fontSize:'1.2rem'}},'⚡'),
+    h('p',{className:'s2-insight'},'The cruel irony: ',h('strong',null,'"Every productivity app assumes you\'re already focused enough to open it. That\'s the exact thing ADHD people cannot do."'))
+  )
+);
+
+/* ── Slide 3: Meet ANCHOR ──────────────────────────── */
+const S3=()=>h('div',{className:'slide s3'},
+  h('span',{className:'slide-no'},'03 — THE SOLUTION'),
+  h('div',{className:'s3-top'},
+    h('span',{className:'s3-top-label'},'INNOVATION ISN\'T MORE SCREENS — IT\'S PROTECTING HUMAN ATTENTION'),
+    h('span',{className:'s3-top-tag'},'PROJECT SHOWCASE · 2026')
+  ),
+  h('div',{className:'s3-main'},
+    h('div',{className:'s3-name-panel'},
+      h('h1',{className:'s3-logo a'},'⚓\nANCHOR'),
+      h('p',{className:'s3-full-form a'},
+        h('span',null,'A'),'mbient ',h('span',null,'N'),'euro-cognitive ',h('span',null,'C'),'hronometer\nfor ',h('span',null,'H'),'yperfocus & ',h('span',null,'O'),'verload ',h('span',null,'R'),'eduction'
+      ),
+      h('p',{className:'s3-tagline a'},
+        'Not an app. Not a timer.',h('br',null),h('strong',null,'A lifelong neurodivergence companion'),' built for the way your brain ',h('em',null,'actually'),' works.'
+      )
+    ),
+    h('div',{className:'s3-right'},
+      h('div',{className:'s3-right-top a'},
+        h('div',{className:'s3-mini-title'},'WHAT MAKES IT DIFFERENT'),
+        h('div',{className:'y-line'}),
+        h('p',{style:{fontSize:'.82rem',color:'var(--muted)',lineHeight:1.7}},
+          'ANCHOR works with your brain — not against it. It removes the need for executive function to begin. Place your phone. Done. ANCHOR handles everything else.'
+        ),
+        h('div',{className:'s3-pill-row'},
+          ...['Physical + Digital','AI-Powered','Privacy-First','Zero-Friction','Gamified'].map((t,i)=>
+            h('span',{className:'s3-pill',key:i},t)
+          )
+        )
+      ),
+      h('div',{className:'s3-right-bottom a'},
+        h('div',{className:'s3-mini-title'},'ECOSYSTEM AT A GLANCE'),
+        h('div',{className:'y-line'}),
+        h('div',{className:'s3-pill-row'},
+          ...['⚓ Dock','⌚ Band','🤖 AI Core','📱 Mobile App','🌍 Collective'].map((t,i)=>
+            h('span',{className:'s3-pill',key:i},t)
+          )
+        )
+      )
+    )
+  ),
+  h('div',{className:'s3-bottom'},
+    h('p',null,'"YOUR BRAIN\'S CO-PILOT — NOT AN APP. AN ECOSYSTEM."'),
+    h('p',null,'ANCHOR · 2026')
+  )
+);
+
+/* ── Slide 4: Dock (Split Screen: Black Left / Yellow Right) ── */
+const S4=()=>h('div',{className:'slide s4'},
+  h('div',{className:'s4-left'},
+    h('div',{className:'s4-head-left'},
+      h('div',{className:'tag a'},'HARDWARE CORE · DESK DEFENSE'),
+      h('h2',{className:'a'},'THE ANCHOR ',h('span',null,'DOCK')),
+      h('p',{className:'a'},'Place your phone in the dock. That\x27s the only action you ever need to take. ANCHOR physically locks distraction away and guards your focus.')
+    ),
+    h('div',{className:'s4-left-body a'},
+      h('div',{className:'dock-visual-col'},
+        h('div',{className:'dock-box'},
+          h('span',{className:'dock-big-emoji'},'📱'),
+          h('div',{className:'dock-screen'},
+            '> TASK: Chemistry Notes',h('br',null),
+            '> TIMER: 25:00',h('br',null),
+            '> FOCUS: ',h('span',{className:'cursor',style:{color:'var(--yel)'}},h('span',{style:{animation:'blink-line 1s infinite'}},'█'))
+          ),
+          h('div',{className:'led-strip'},
+            h('div',{className:'led r'}),h('div',{className:'led g'}),
+            h('div',{className:'led y'}),h('div',{className:'led b'})
+          ),
+          h('div',{className:'dock-label'},'Phone locked · Task active · Flow: Green')
+        ),
+        h('div',{className:'terminal-box'},
+          h('p',{className:'hl'},'// EMOTION CAMERA OUTPUT'),
+          h('p',null,'STRESS_LEVEL: 34% · FOCUS: ACTIVE'),
+          h('p',null,'ACTION: NOMINAL FLOW'),
+          h('p',{className:'hl',style:{marginTop:'.35rem'}},'// CO₂ SENSOR'),
+          h('p',null,'AIR_QUALITY: 890 PPM · OPTIMAL')
+        )
+      ),
+      h('div',{className:'dock-bom-col'},
+        h('div',null,
+          h('div',{className:'bom-header'},
+            h('h4',null,'// DOCK PARTS LIST'),
+            h('span',{className:'bom-badge'},'OFF-THE-SHELF')
+          ),
+          h('div',{className:'bom-list'},
+            [
+              ['Raspberry Pi Zero 2W', '₹1,500', 'Quad-Core 64-bit ARM CPU'],
+              ['Waveshare 2.13" E-Paper', '₹1,400', 'SPI 1-Task Focus Display'],
+              ['ESP32-CAM Camera', '₹450', 'Local MediaPipe Perception'],
+              ['Sensirion SCD40 Sensor', '₹1,200', 'Photoacoustic NDIR CO₂'],
+              ['SG90 Micro Servo', '₹120', 'Physical Phone Lock Latch'],
+              ['AS608 Fingerprint Sensor', '₹850', 'Frictionless Tap-in Start']
+            ].map(([name,cost,desc],i)=>
+              h('div',{className:'bom-item',key:i},
+                h('div',null,
+                  h('span',{className:'bom-name'},name),
+                  h('small',{style:{display:'block',color:'var(--muted)',fontSize:'.65rem'}},desc)
+                ),
+                h('span',{className:'bom-cost'},cost)
+              )
+            )
+          )
+        ),
+        h('div',{className:'bom-total'},
+          'DOCK BOM RAW TOTAL: ₹5,520'
+        )
+      )
+    ),
+    h('div',{style:{fontSize:'.76rem',color:'var(--muted)',fontFamily:'Space Mono'}},
+      'COMPONENTS: SOLDERABLE ON A HIGH-SCHOOL DESK · ZERO PROPRIETARY GLUE'
+    )
+  ),
+  h('div',{className:'s4-right'},
+    h('div',{className:'s4-head-right a'},
+      h('div',{className:'tag',style:{background:'var(--blk)',color:'var(--yel)'}},'DOCK CAPABILITIES'),
+      h('h3',null,'PHYSICAL FRICTION FOR FOCUS'),
+      h('p',null,'Engineered to remove executive function barriers. Zero glowing screen traps.')
+    ),
+    h('div',{className:'s4-cards a'},
+      [
+        ['🔒','Physical Phone Lock','SG90 servo physically latches your phone inside until your sprint ends.'],
+        ['🖥️','1-Task E-Ink Display','Calm ambient paper screen. Literally ONE task at a time. Zero backlight.'],
+        ['📸','Edge Burnout Camera','ESP32-CAM runs MediaPipe on CPU. Dims lights & triggers breaks.'],
+        ['🌫️','Room Air & CO₂ Sensor','Detects stuffy room air spikes to prevent cognitive fatigue.'],
+        ['🧲','Magnetic Fidget Cube','Detachable sensory anchor with tactile switches for restless hands.'],
+        ['☢️','1-Tap Crisis Button','Instant mental safety valve. Pauses session for 2-min guided breathwork.'],
+      ].map(([icon,title,desc],i)=>
+        h('div',{className:'s4-card',key:i},
+          h('span',{className:'s4-card-icon'},icon),
+          h('div',{className:'s4-card-content'},
+            h('strong',null,title),
+            h('span',null,desc)
+          )
+        )
+      )
+    ),
+    h('div',{className:'s4-right-bar a'},
+      h('span',null,'FOCUS PRINCIPLE: WILLPOWER LOSES TO DOPAMINE SCREENS'),
+      h('span',{style:{background:'var(--blk)',color:'var(--yel)',padding:'.2rem .5rem',borderRadius:'3px',fontSize:'.7rem'}},'PHYSICAL FRICTION')
+    )
+  ),
+  h('div',{className:'s4-foot'},
+    h('p',null,'⚓ ANCHOR DOCK — POWERED BY RASPBERRY PI ZERO 2 W · 100% CONSUMER HARDWARE · ZERO GLUE'),
+    h('span',{style:{fontFamily:'Space Mono',fontSize:'.75rem',color:'var(--muted)'}},'100% OFF-THE-SHELF HARDWARE')
+  )
+);
+
+/* ── Slide 5: Band (Split Screen: Black Left / Yellow Right) ── */
+const S5=()=>h('div',{className:'slide s5'},
+  h('div',{className:'s5-left'},
+    h('div',{className:'s5-head-left'},
+      h('div',{className:'tag a'},'WEARABLE COMPANION · BODY DEFENSE'),
+      h('h2',{className:'a'},'THE ANCHOR ',h('span',null,'BAND')),
+      h('p',{className:'a'},'Attention struggles don\x27t vanish when you leave your desk. The Everywhere Band guards your nervous system in real time.')
+    ),
+    h('div',{className:'s5-left-body a'},
+      h('div',{className:'band-visual-col'},
+        h('div',{className:'band-box'},
+          h('span',{className:'band-big-emoji'},'⌚'),
+          h('div',{className:'band-screen'},
+            '> PULSE: 72 BPM [CALM]',h('br',null),
+            '> HRV: 58 ms (OPTIMAL)',h('br',null),
+            '> FOCUS: DEEP FLOW',h('br',null),
+            '> HAPTIC: ',h('span',{className:'cursor',style:{color:'var(--yel)'}},h('span',{style:{animation:'blink-line 1s infinite'}},'READY'))
+          ),
+          h('div',{className:'led-strip'},
+            h('div',{className:'led g'}),h('div',{className:'led b'}),
+            h('div',{className:'led y'}),h('div',{className:'led g'})
+          ),
+          h('div',{className:'band-label'},'Everywhere Band · FreeRTOS · 7-Day Battery')
+        ),
+        h('div',{className:'terminal-box'},
+          h('p',{className:'hl'},'// REAL-TIME BIOMETRIC TELEMETRY'),
+          h('p',null,'PULSE_SPIKE: DETECTED (104 BPM)'),
+          h('p',null,'ACTION: HAPTIC BREATHING (4-7-8)'),
+          h('p',{className:'hl',style:{marginTop:'.35rem'}},'// MOTION DRIFT SENSING'),
+          h('p',null,'STATIONARY: 12 MIN · ANTI-DRIFT TAP')
+        )
+      ),
+      h('div',{className:'band-bom-col'},
+        h('div',null,
+          h('div',{className:'bom-header'},
+            h('h4',null,'// BAND PARTS LIST'),
+            h('span',{className:'bom-badge'},'ULTRA-LOW POWER')
+          ),
+          h('div',{className:'bom-list'},
+            [
+              ['Nordic nRF52840 BLE 5.0', '₹950', 'ARM Cortex-M4 SoC · FreeRTOS'],
+              ['MAX30102 Pulse Oximeter', '₹350', 'High-Sensitivity Optical PPG'],
+              ['MPU-6050 6-Axis Gyro', '₹180', 'Motion & Task Drift Detection'],
+              ['Precision LRA Motor', '₹150', 'Subtle Linear Resonant Haptics'],
+              ['120mAh LiPo + Charger', '₹220', '7-Day Ultra-Efficient Battery'],
+              ['Medical Silicone Strap', '₹180', 'Hypoallergenic Ergonomic Band']
+            ].map(([name,cost,desc],i)=>
+              h('div',{className:'bom-item',key:i},
+                h('div',null,
+                  h('span',{className:'bom-name'},name),
+                  h('small',{style:{display:'block',color:'var(--muted)',fontSize:'.65rem'}},desc)
+                ),
+                h('span',{className:'bom-cost'},cost)
+              )
+            )
+          )
+        ),
+        h('div',{className:'bom-total'},
+          'BAND BOM RAW TOTAL: ₹2,030'
+        )
+      )
+    ),
+    h('div',{style:{fontSize:'.76rem',color:'var(--muted)',fontFamily:'Space Mono'}},
+      'TOTAL WEARABLE WEIGHT: 28 GRAMS · ZERO RADIATION · SCREENLESS DESIGN'
+    )
+  ),
+  h('div',{className:'s5-right'},
+    h('div',{className:'s5-head-right a'},
+      h('div',{className:'tag',style:{background:'var(--blk)',color:'var(--yel)'}},'WEARABLE CAPABILITIES'),
+      h('h3',null,'REAL-TIME SOMATIC ANCHOR'),
+      h('p',null,'Monitors nervous system regulation with haptic biofeedback instead of distracting screens.')
+    ),
+    h('div',{className:'s5-cards a'},
+      [
+        ['❤️','Live Pulse PPG Sensor','MAX30102 optical sensor catches anxiety and panic spikes in real time.'],
+        ['🧘','Haptic Breathing Pacer','Gentle rhythmic wrist pulses physically guide calming 4-7-8 breathwork.'],
+        ['🚶','Anti-Drift Motion Detector','MPU-6050 catches when you freeze staring at a wall; a subtle tap resets you.'],
+        ['⚡','Nordic BLE 5.0 Link','Encrypted 4-byte packets communicate seamlessly with your desk dock.'],
+        ['🔋','7-Day LiPo Battery Life','FreeRTOS sleep states deliver a full week of support on a 25-min charge.'],
+        ['🛡️','Parent Urgent Call Bypass','Critical parent calls vibrate the wrist with a distinct pattern during lock.'],
+      ].map(([icon,title,desc],i)=>
+        h('div',{className:'s5-card',key:i},
+          h('span',{className:'s5-card-icon'},icon),
+          h('div',{className:'s5-card-content'},
+            h('strong',null,title),
+            h('span',null,desc)
+          )
+        )
+      )
+    ),
+    h('div',{className:'s5-right-bar a'},
+      h('span',null,'SOMATIC CO-REGULATION: BODY & DESK SYNCHRONIZED'),
+      h('span',{style:{background:'var(--blk)',color:'var(--yel)',padding:'.2rem .5rem',borderRadius:'3px',fontSize:'.7rem'}},'ZERO SCREEN')
+    )
+  ),
+  h('div',{className:'s5-foot'},
+    h('p',null,'⚓ ANCHOR BAND — NORDIC nRF52840 · MAX30102 PPG · LRA TACTILE ENGINE · 7-DAY FREERTOS'),
+    h('span',{style:{fontFamily:'Space Mono',fontSize:'.75rem',color:'var(--muted)'}},'ANCHOR · ZERO SUBSCRIPTION')
+  )
+);
+
+/* ── Slide 6: AI ───────────────────────────────────── */
+const S6=()=>h('div',{className:'slide s6'},
+  h('span',{className:'slide-no'},'06 — THE AI CORE'),
+  h('div',{className:'s6-head'},
+    h('div',null,
+      h('div',{className:'tag'},'INTELLIGENCE ENGINE · GEMINI 3.5 FLASH LITE'),
+      h('h2',null,'GEMINI-POWERED ',h('span',null,'AI BRAIN'))
+    ),
+    h('p',null,'Ingests your messy Google Calendar, Keep notes, and homework — then filters the chaos into ONE task at a time.')
+  ),
+  h('div',{className:'s6-left'},
+    ...[
+      ['🌪️','Chaos-to-One Filter','Syncs Google Calendar, Tasks & Keep notes. Gemini digests the entire mess in the background and hides the noise so you never get overwhelmed.'],
+      ['📷','Photo Homework Intake','Snap a photo of your messy assignment sheet with the companion app. Gemini extracts the deadlines without you typing a single word.'],
+      ['✂️','Atomic Task Decomposition','Got a terrifying 10-page project? Gemini automatically shreds big assignments into 5-minute micro-sprints with instant dopamine checkpoints.'],
+      ['🧬','Focus DNA & Energy Curves','Learns your personal biological fatigue curve. Slices your day around peak cognitive windows rather than unrealistic static timetables.'],
+    ].map(([icon,title,desc],i)=>
+      h('div',{className:'ai-card a',key:i},
+        h('div',{className:'ai-card-head'},
+          h('div',{className:'ai-card-icon'},icon),
+          h('h4',null,title)
+        ),
+        h('p',null,desc)
+      )
+    )
+  ),
+  h('div',{className:'s6-right'},
+    h('div',{className:'brain-ring-wrap'},
+      h('div',{className:'brain-ring'},h('div',{className:'brain-ring-dot'})),
+      h('div',{className:'brain-ring'}),
+      h('div',{className:'brain-ring'}),
+      h('div',{className:'brain-center'},'🧠')
+    ),
+    h('div',{className:'focus-dna'},
+      h('span',null,'// GEMINI REASONING PIPELINE'),
+      'INGEST: Google Cal + Keep Notes',h('br',null),
+      'STATUS: Filtered 14 Items → 1',h('br',null),
+      'ACTIVE_SPRINT: Chemistry Pg 42',h('br',null),
+      'TIME_BLOCK: 15 Mins (Flow)',h('br',null),
+      'COGNITIVE_LOAD: Minimal (94% Opt)'
+    )
+  ),
+  h('div',{className:'s6-foot'},
+    h('p',null,'🤖 GEMINI 3.5 FLASH LITE ENGINE — 500 FREE RPD · SUB-SECOND ATOMIC SHREDDER · FEEDS DOCK ONE STEP AT A TIME')
+  )
+);
+
+/* ── Slide 7: Feasibility & Privacy (Split Screen) ─── */
+const S7=()=>h('div',{className:'slide s7-split'},
+  h('div',{className:'s7-left'},
+    h('div',{className:'tag a',style:{width:'fit-content'}},'ENGINEERING BLUEPRINT · OPEN ARCHITECTURE'),
+    h('div',null,
+      h('h2',{className:'a'},'BUILT TO BE\n',h('span',null,'AFFORDABLE.')),
+      h('p',{className:'sub a'},'Every single component exists on the consumer market today. Solderable on a school desk. Zero speculative tech, zero million-dollar lab.')
+    ),
+    h('div',{className:'s7-budget-table a'},
+      [
+        ['Solo Prototype Build', '₹8,000 – ₹10,000', 'Off-The-Shelf Consumer Parts'],
+        ['Bulk Production Estimate', 'Under ₹4,500', 'B2B Sourcing in Volume'],
+        ['Gemini 3.5 AI Core Tier', '₹0 / Month', '500 Free Requests/Day Tier'],
+        ['Subscription Paywall', '₹0 Forever', 'Zero Student Recurring Costs'],
+        ['Component Availability', '100% In-Stock', 'Robu.in / Amazon India']
+      ].map(([name,val,detail],i)=>
+        h('div',{className:'s7-budget-row',key:i},
+          h('div',null,
+            h('span',{className:'s7-budget-name'},name),
+            h('small',{style:{display:'block',color:'var(--muted)',fontSize:'.72rem'}},detail)
+          ),
+          h('span',{className:'s7-budget-val'},val)
+        )
+      )
+    ),
+    h('div',{className:'s7-left-callout a'},
+      h('strong',{style:{color:'var(--yel)',display:'block',marginBottom:'.2rem',fontFamily:'Space Mono'}},'⚡ FULL ECOSYSTEM HARDWARE BOM'),
+      'Dock Hardware (₹5,520) + Band Hardware (₹2,030) + Gemini AI (₹0) = ₹7,550 total raw parts cost. 100% accessible to any student innovator.'
+    )
+  ),
+  h('div',{className:'s7-right'},
+    h('div',{className:'tag a',style:{background:'var(--blk)',color:'var(--yel)',width:'fit-content'}},'PRIVACY ARCHITECTURE · BEDROOM SAFE'),
+    h('div',null,
+      h('h2',{className:'a'},'100% ON-DEVICE.\n',h('em',null,'BEDROOM SAFE.')),
+      h('p',{className:'sub a'},'A camera in a student bedroom demands verifiable, uncompromising security guarantees.')
+    ),
+    h('div',{className:'s7-priv-cards a'},
+      [
+        ['🔒 Local MediaPipe INT8 on CPU', 'Quantized computer vision runs 100% on the Raspberry Pi Zero CPU. Zero GPU, zero cloud leak.'],
+        ['🧠 Volatile RAM Destruction', 'Every video frame is processed in volatile memory and destroyed in under 50ms. Zero disk saves.'],
+        ['🛡️ Physical Mechanical Shutter', 'A spring-loaded physical cover snaps shut over the lens when not actively in a docked sprint.'],
+        ['🌐 Zero Cloud Upload', 'Only tiny 4-byte Bluetooth telemetry packets. Video and microphone streams never touch the internet.']
+      ].map(([title,desc],i)=>
+        h('div',{className:'s7-priv-card',key:i},
+          h('strong',null,title),
+          h('span',null,desc)
+        )
+      )
+    ),
+    h('div',{className:'s7-right-hero a'},
+      h('h5',null,'🔐 THE BEDROOM PRIVACY PROMISE'),
+      h('p',null,'"We are not building spyware that exploits student attention for ad revenue. We are building an open, physical sanctuary that defends it."')
+    )
+  ),
+  h('div',{className:'s7-foot'},
+    h('p',null,'⚓ ANCHOR — TOTAL PROTOTYPE UNDER ₹10,000 · 100% ON-DEVICE PRIVACY · ZERO SUBSCRIPTION'),
+    h('span',{style:{fontFamily:'Space Mono',fontSize:'.75rem',color:'var(--muted)'}},'100% ON-DEVICE PRIVACY')
+  )
+);
+
+/* ── Slide 8: The Vision & Finale ───────────────────── */
+const S8=()=>h('div',{className:'slide s10'},
+  h('div',{className:'s10-left'},
+    h('div',{className:'s10-logo a'},
+      h('span',{className:'s10-logo'},h('span',{style:{color:'var(--yel)'}},'⚓'),' ANCHOR')
+    ),
+    h('div',{className:'s10-full a'},
+      h('span',{style:{color:'var(--yel)',fontWeight:700,display:'block',marginBottom:'.4rem'}},'AN ATTENTION SANCTUARY'),
+      'Hardware Dock · Sensory Wristband · Private AI',h('br',null),
+      'Engineered for Deep Study & Overload Reduction'
+    ),
+    h('div',{className:'s10-presenter a'},
+      h('p',{className:'s10-presenter-label'},'PROJECT CREATED & PRESENTED BY'),
+      h('h3',{className:'s10-presenter-name'},'MUHAMMED MISHAL'),
+      h('p',{className:'s10-presenter-details'},'Studying in Class 9 · Solo Innovator')
+    )
+  ),
+  h('div',{className:'s10-right a'},
+    h('div',null,
+      h('div',{className:'tag'},'PROJECT SHOWCASE · 2026'),
+      h('h2', {className: 's10-tagline'},
+        '"THE LAST 20 YEARS WERE ABOUT TRAPPING ATTENTION."',
+        h('br', null),
+        'THE REAL INNOVATION IS ',
+        h('em', null, 'PROTECTING IT.'),
+        '"'
+      )
+    ),
+    h('div',{className:'s10-meta'},
+      h('div',{className:'s10-meta-item'},h('div',{className:'s10-meta-dot'}),h('span',null,'Presenter: ',h('strong',null,'Muhammed Mishal'),' (Class 9)')),
+      h('div',{className:'s10-meta-item'},h('div',{className:'s10-meta-dot'}),h('span',null,'Project Type: ',h('strong',null,'Hardware + Assistive AI'))),
+      h('div',{className:'s10-meta-item'},h('div',{className:'s10-meta-dot'}),h('span',null,h('strong',null,'400 Million'),' people waiting for this solution')),
+      h('div',{className:'s10-meta-item'},h('div',{className:'s10-meta-dot'}),h('span',null,'Questions & Discussion Welcome!'))
+    )
+  ),
+  h('div',{className:'s10-foot'},
+    h('span',{className:'s10-foot-l'},'⚓ ANCHOR · MUHAMMED MISHAL · STUDYING IN CLASS 9'),
+    h('span',{className:'s10-foot-r'},'ANCHOR · MUHAMMED MISHAL · 2026')
+  )
+);
+
+const SLIDES=[S1,S2,S3,S4,S5,S6,S7,S8];
+
+function navigate(idx,setIdx,total,dir){
+  const next=idx+(dir==='forward'?1:-1);
+  if(next<0||next>=total)return;
+  function update(){setIdx(next)}
+  if(!document.startViewTransition){update();return}
+  document.startViewTransition({update,types:[dir]});
+}
+
+const urlParams = new URLSearchParams(window.location.search);
+const isExport = urlParams.get('export') === 'true';
+const slideParam = parseInt(urlParams.get('slide'), 10);
+const initialSlide = (!isNaN(slideParam) && slideParam >= 1 && slideParam <= SLIDES.length) ? slideParam - 1 : 0;
+
+if (isExport) {
+  const exportStyle = document.createElement('style');
+  exportStyle.textContent = `
+    #prog, #nav { display: none !important; }
+    * { animation: none !important; transition: none !important; opacity: 1 !important; }
+  `;
+  document.head.appendChild(exportStyle);
+}
+
+function App(){
+  const [idx,setIdx]=useState(initialSlide);
+  const total=SLIDES.length;
+  const goNext=()=>navigate(idx,setIdx,total,'forward');
+  const goPrev=()=>navigate(idx,setIdx,total,'backward');
+
+  useEffect(()=>{
+    const fn=e=>{
+      if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'||e.key==='ArrowDown'||e.key==='Enter')goNext();
+      if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='ArrowUp'||e.key==='Backspace')goPrev();
+    };
+    window.addEventListener('keydown',fn);
+    return()=>window.removeEventListener('keydown',fn);
+  },[idx]);
+
+  useEffect(()=>{
+    document.getElementById('prog').style.width=((idx+1)/total*100)+'%';
+    const n=String(idx+1).padStart(2,'0');
+    document.getElementById('slide-counter').textContent=n+' / '+String(total).padStart(2,'0');
+    document.getElementById('prev-btn').disabled=idx===0;
+    document.getElementById('next-btn').disabled=idx===total-1;
+  },[idx]);
+
+  const Cur=SLIDES[idx];
+  return h(Cur,{key:idx});
+}
+
+const root=ReactDOM.createRoot(document.getElementById('app'));
+root.render(h(App));
+
+document.getElementById('prev-btn').addEventListener('click',()=>{
+  window.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true}));
+});
+document.getElementById('next-btn').addEventListener('click',()=>{
+  window.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));
+});
+</script>
+</body>
+</html>
